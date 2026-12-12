@@ -2,11 +2,19 @@ import pygame
 
 pygame.init()
 
-# Полноэкранный чёрный режим без V-Sync
 screen = pygame.display.set_mode((0, 0), pygame.FULLSCREEN, vsync=0)
-pygame.display.set_caption("FPS Benchmark")
+pygame.display.set_caption("FPS Benchmark MAX")
+pygame.mouse.set_visible(False)
+
 clock = pygame.time.Clock()
 font = pygame.font.SysFont("Consolas", 36, bold=True)
+
+screen.fill((0, 0, 0))
+pygame.display.flip()
+
+dirty_rect = pygame.Rect(20, 20, 320, 45)
+fps_surface = font.render("FPS: 0", True, (0, 255, 0))
+last_text_update = 0
 
 running = True
 while running:
@@ -16,13 +24,15 @@ while running:
         ):
             running = False
 
-    screen.fill((0, 0, 0))
+    now = pygame.time.get_ticks()
+    if now - last_text_update >= 100:
+        fps = int(clock.get_fps())
+        fps_surface = font.render(f"FPS: {fps}", True, (0, 255, 0))
+        last_text_update = now
 
-    fps = int(clock.get_fps())
-    fps_text = font.render(f"FPS: {fps}", True, (0, 255, 0))
-    screen.blit(fps_text, (20, 20))
-
-    pygame.display.flip()
-    clock.tick(0)  # Без ограничения кадров
+    screen.fill((0, 0, 0), dirty_rect)
+    screen.blit(fps_surface, (20, 20))
+    pygame.display.update(dirty_rect)
+    clock.tick()
 
 pygame.quit()
